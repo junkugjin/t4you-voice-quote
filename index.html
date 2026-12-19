@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말로 견적">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%231A56DB'/%3E%3Crect%20x='39'%20y='20'%20width='22'%20height='38'%20rx='11'%20fill='%23fff'/%3E%3Cpath%20d='M28%2046a22%2022%200%200%200%2044%200'%20fill='none'%20stroke='%23fff'%20stroke-width='6'%20stroke-linecap='round'/%3E%3Cline%20x1='50'%20y1='68'%20x2='50'%20y2='80'%20stroke='%23fff'%20stroke-width='6'%20stroke-linecap='round'/%3E%3Cline%20x1='36'%20y1='80'%20x2='64'%20y2='80'%20stroke='%23fff'%20stroke-width='6'%20stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<title>말로 견적 요청 · 티켓포유</title>
+<style>
+:root {
+  --bg: #F5F7FA;
+  --card: #FFFFFF;
+  --fill: #EEF1F6;
+  --text: #111318;
+  --sub: #5E6673;
+  --accent: #1A56DB;
+  --accent-press: #1443AD;
+  --danger: #D92D20;
+  --ok: #067647;
+  --border: #E2E6ED;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101216;
+    --card: #1A1D24;
+    --fill: #232732;
+    --text: #F2F4F8;
+    --sub: #A2AAB8;
+    --accent: #4F83F1;
+    --accent-press: #3B6ED9;
+    --border: #2C313E;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+header h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+header p { margin: 4px 0 0; font-size: 14px; color: var(--sub); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 4px; }
+#micBtn {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 38px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(26, 86, 219, 0.28);
+  transition: transform .12s ease, background .15s ease;
+}
+#micBtn:active { transform: scale(.94); background: var(--accent-press); }
+#micBtn.listening { background: var(--danger); box-shadow: 0 0 0 12px rgba(217, 45, 32, 0.16); }
+#micStatus { font-size: 14px; color: var(--sub); font-weight: 500; text-align: center; }
+.sample-btn {
+  border: 1px solid var(--border);
+  background: var(--fill);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+label { font-size: 13px; font-weight: 600; color: var(--sub); display: block; margin-bottom: 4px; }
+input, textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px 13px;
+  font-size: 15px;
+  font-family: inherit;
+}
+textarea { min-height: 112px; resize: vertical; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#sendBtn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#sendBtn:disabled { opacity: .55; cursor: not-allowed; }
+#resultBox {
+  display: none;
+  white-space: pre-wrap;
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#resultBox.show { display: block; }
+details summary {
+  font-size: 14px;
+  color: var(--sub);
+  cursor: pointer;
+  font-weight: 600;
+}
+.small { font-size: 12px; color: var(--sub); }
+.ok { color: var(--ok); font-weight: 600; }
+.err { color: var(--danger); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>말로 견적 요청</h1>
+    <p>마이크 버튼을 누르고 여행 조건을 편하게 말씀하세요.</p>
+  </header>
+
+  <section class="card">
+    <div class="mic-wrap">
+      <button id="micBtn" type="button" aria-label="음성 입력 시작">🎙</button>
+      <div id="micStatus">버튼을 누르고 말씀하세요</div>
+    </div>
+    <button class="sample-btn" id="sampleBtn" type="button">
+      예시 넣기: "2월 5일 방콕 15명, 대한항공, 1급 호텔 일정표랑 견적 뽑아줘"
+    </button>
+    <div>
+      <label for="requestText">요청 내용 (직접 고칠 수 있어요)</label>
+      <textarea id="requestText" placeholder="예: 2월 5일 방콕 15명, 3박 5일, 대한항공, 1급 호텔로 일정표랑 견적서 보내주세요."></textarea>
+    </div>
+    <div class="row-2">
+      <div>
+        <label for="agencyName">여행사 이름</label>
+        <input id="agencyName" type="text" placeholder="예: ○○투어">
+      </div>
+      <div>
+        <label for="contactInfo">회신 받을 연락처/메일</label>
+        <input id="contactInfo" type="text" placeholder="전화번호 또는 이메일">
+      </div>
+    </div>
+    <button id="sendBtn" type="button">일정표 · 견적 요청 보내기</button>
+    <div id="sendStatus" class="small"></div>
+    <div id="resultBox"></div>
+  </section>
+
+  <section class="card">
+    <details id="cfgDetails">
+      <summary>⚙️ Make 연결 설정 (관리자용)</summary>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <label for="webhookUrl">Make Custom Webhook 주소</label>
+        <input id="webhookUrl" type="url" placeholder="https://hook.eu2.make.com/...">
+        <button id="saveCfgBtn" type="button" class="sample-btn" style="text-align:center; font-weight:600;">주소 저장</button>
+        <div id="cfgMsg" class="small"></div>
+        <p class="small" style="margin:0;">Make 시나리오의 Custom Webhook 주소를 한 번만 붙여 넣어 저장하면, 이후에는 자동으로 이 주소로 요청이 넘어갑니다.</p>
+      </div>
+    </details>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = 't4you_make_webhook_url';
+const AGENCY_KEY = 't4you_agency_name';
+const CONTACT_KEY = 't4you_contact_info';
+
+const DEFAULT_WEBHOOK_URL = 'https://hook.eu1.make.com/dnd9f5ptxickb6amncsv0g3nwoqy80ai';
+$('webhookUrl').value = localStorage.getItem(STORAGE_KEY) || DEFAULT_WEBHOOK_URL;
+$('agencyName').value = localStorage.getItem(AGENCY_KEY) || '';
+$('contactInfo').value = localStorage.getItem(CONTACT_KEY) || '';
+
+$('saveCfgBtn').onclick = () => {
+  const url = $('webhookUrl').value.trim();
+  localStorage.setItem(STORAGE_KEY, url);
+  $('cfgMsg').textContent = url ? '저장됐어요! 이제 바로 요청을 보낼 수 있습니다.' : '주소가 비어 있어요.';
+  $('cfgMsg').className = url ? 'small ok' : 'small err';
+};
+
+$('sampleBtn').onclick = () => {
+  $('requestText').value = '2월 5일 방콕 15명, 대한항공, 1급 호텔 일정표랑 견적 뽑아줘';
+};
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let listening = false;
+
+if (!SpeechRecognition) {
+  $('micStatus').textContent = '이 브라우저는 음성 인식을 지원하지 않아요. 키보드 마이크나 직접 입력을 써 주세요.';
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'ko-KR';
+  recognition.interimResults = true;
+  recognition.continuous = true;
+
+  let finalText = '';
+  recognition.onstart = () => {
+    listening = true;
+    finalText = $('requestText').value ? $('requestText').value.trim() + ' ' : '';
+    $('micBtn').classList.add('listening');
+    $('micStatus').textContent = '듣고 있어요… 다 말씀하시면 다시 눌러 멈추세요';
+  };
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += t + ' ';
+      else interim += t;
+    }
+    $('requestText').value = (finalText + interim).trim();
+  };
+  recognition.onerror = (e) => {
+    $('micStatus').textContent = '음성 인식 오류: ' + e.error;
+  };
+  recognition.onend = () => {
+    listening = false;
+    $('micBtn').classList.remove('listening');
+    $('micStatus').textContent = '입력이 끝났어요! 내용 확인 후 보내기 버튼을 누르세요';
+  };
+}
+
+$('micBtn').onclick = () => {
+  if (!recognition) return;
+  if (listening) recognition.stop();
+  else recognition.start();
+};
+
+$('sendBtn').onclick = async () => {
+  const requestText = $('requestText').value.trim();
+  const agency = $('agencyName').value.trim();
+  const contact = $('contactInfo').value.trim();
+  const webhookUrl = ($('webhookUrl').value || localStorage.getItem(STORAGE_KEY) || DEFAULT_WEBHOOK_URL).trim();
+
+  localStorage.setItem(AGENCY_KEY, agency);
+  localStorage.setItem(CONTACT_KEY, contact);
+
+  if (!requestText) {
+    $('sendStatus').textContent = '먼저 말씀하시거나 내용을 입력해 주세요.';
+    $('sendStatus').className = 'small err';
+    return;
+  }
+  if (!webhookUrl) {
+    $('cfgDetails').open = true;
+    $('sendStatus').textContent = '아래 Make 연결 설정에 Webhook 주소를 먼저 넣어 주세요.';
+    $('sendStatus').className = 'small err';
+    return;
+  }
+
+  $('sendBtn').disabled = true;
+  $('sendStatus').textContent = 'Make로 전송 중…';
+  $('sendStatus').className = 'small';
+  $('resultBox').classList.remove('show');
+
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        request_text: requestText,
+        agency_name: agency,
+        contact: contact,
+        requested_at: new Date().toISOString()
+      })
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    $('sendStatus').textContent = '전송 완료! 아래에 응답이 도착했어요.';
+    $('sendStatus').className = 'small ok';
+    $('resultBox').textContent = text || 'Accepted (Make 시나리오에서 응답 모듈을 연결하면 일정표·견적이 여기에 바로 뜹니다.)';
+    $('resultBox').classList.add('show');
+  } catch (err) {
+    $('sendStatus').textContent = '전송 실패: ' + err.message;
+    $('sendStatus').className = 'small err';
+  } finally {
+    $('sendBtn').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
